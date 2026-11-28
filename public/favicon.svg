@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="6" fill="#f3ecdf"/>
+  <line x1="4.93" y1="22.95" x2="27.07" y2="22.95" stroke="#1b2a3a" stroke-width="1.7" stroke-linecap="round"/>
+  <line x1="9.40" y1="21.45" x2="9.40" y2="24.45" stroke="#1b2a3a" stroke-width="1.35" stroke-linecap="round"/>
+  <line x1="17.92" y1="21.45" x2="17.92" y2="24.45" stroke="#1b2a3a" stroke-width="1.35" stroke-linecap="round"/>
+  <line x1="26.44" y1="21.45" x2="26.44" y2="24.45" stroke="#1b2a3a" stroke-width="1.35" stroke-linecap="round"/>
+  <line x1="10.04" y1="24.06" x2="25.80" y2="9.40" stroke="#b26a1a" stroke-width="1.85" stroke-linecap="round"/>
+  <path d="M 6.20 20.77 L 6.54 20.81 L 6.89 20.85 L 7.23 20.87 L 7.57 20.88 L 7.91 20.89 L 8.25 20.88 L 8.59 20.87 L 8.93 20.85 L 9.27 20.81 L 9.61 20.77 L 9.95 20.71 L 10.29 20.65 L 10.63 20.58 L 10.97 20.49 L 11.31 20.40 L 11.66 20.30 L 12.00 20.19 L 12.34 20.06 L 12.68 19.93 L 13.02 19.79 L 13.36 19.64 L 13.70 19.48 L 14.04 19.31 L 14.38 19.13 L 14.72 18.94 L 15.06 18.74 L 15.40 18.53 L 15.74 18.31 L 16.09 18.08 L 16.43 17.84 L 16.77 17.59 L 17.11 17.33 L 17.45 17.07 L 17.79 16.79 L 18.13 16.50 L 18.47 16.20 L 18.81 15.89 L 19.15 15.58 L 19.49 15.25 L 19.83 14.91 L 20.17 14.57 L 20.51 14.21 L 20.86 13.85 L 21.20 13.47 L 21.54 13.09 L 21.88 12.69 L 22.22 12.29 L 22.56 11.87 L 22.90 11.45 L 23.24 11.01 L 23.58 10.57 L 23.92 10.12 L 24.26 9.65 L 24.60 9.18 L 24.94 8.70 L 25.29 8.20 L 25.63 7.70 L 25.97 7.19" stroke="#1d4e89" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="18.98" cy="15.74" r="1.7" fill="#1f6b45"/>
+</svg>

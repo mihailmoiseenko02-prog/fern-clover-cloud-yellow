@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@theme {
+  --color-paper: #f3ecdf;
+  --color-paper-2: #e6dcc8;
+  --color-chalk: #faf6ef;
+  --color-ink: #1b2a3a;
+  --color-muted: #5c6b7a;
+  --color-line: #d5cbb8;
+  --color-green: #1f6b45;
+  --color-green-soft: #d7eadc;
+  --color-blue: #1d4e89;
+  --color-blue-soft: #d6e4f5;
+  --color-amber: #8a4f12;
+  --color-amber-soft: #f6e4c8;
+  --color-rose: #8c3040;
+  --color-rose-soft: #f6d9de;
+  --font-serif: "Literata", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+  --radius: 0.85rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-serif);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    margin: 0;
+  }
+  mark.mark-term {
+    background: var(--color-green-soft);
+    color: var(--color-green);
+    font-weight: 650;
+    padding: 0 0.15em;
+    border-radius: 0.2rem;
+  }
+  mark.mark-name {
+    background: var(--color-blue-soft);
+    color: var(--color-blue);
+    font-weight: 650;
+    padding: 0 0.15em;
+    border-radius: 0.2rem;
+  }
+  .katex {
+    font-size: 1.05em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: "Lib Serif";
+    font-style: normal;
+    font-weight: 400;
+    src: url("file:///usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf") format("truetype");
+  }
+  @font-face {
+    font-family: "Lib Serif";
+    font-style: italic;
+    font-weight: 400;
+    src: url("file:///usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf") format("truetype");
+  }
+  @font-face {
+    font-family: "Lib Serif";
+    font-style: normal;
+    font-weight: 700;
+    src: url("file:///usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf") format("truetype");
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: #f3ecdf;
+  }
+  body {
+    position: relative;
+    background:
+      radial-gradient(ellipse 92% 78% at 50% 42%, #f8f3ea 0%, #f3ecdf 58%, #e8dccb 100%);
+    color: #1b2a3a;
+    font-family: "Lib Serif", "Liberation Serif", serif;
+  }
+  .grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.11;
+  }
+  .frame {
+    position: absolute;
+    inset: 40px;
+    border: 1px solid rgba(27, 42, 58, 0.32);
+    pointer-events: none;
+  }
+  .sheet {
+    position: relative;
+    z-index: 1;
+    height: 630px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 64px 40px;
+  }
+  h1 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 104px;
+    line-height: 0.88;
+    letter-spacing: -0.025em;
+    color: #1b2a3a;
+  }
+  h1 .colon { color: #b26a1a; }
+  .sub {
+    margin: 14px 0 0;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 58px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: #1b2a3a;
+  }
+  .rule {
+    width: 96px;
+    height: 0;
+    margin: 22px 0 2px;
+    border: 0;
+    border-top: 1.5px solid #b26a1a;
+  }
+  svg.figure { display: block; }
+</style>
+</head>
+<body>
+  <svg class="grain" width="1200" height="630" aria-hidden="true">
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#grain)" />
+  </svg>
+  <div class="frame"></div>
+  <main class="sheet">
+    <h1>Матанализ<span class="colon">:</span></h1>
+    <p class="sub">билеты</p>
+    <hr class="rule" />
+    <svg class="figure" width="900" height="248" viewBox="0 0 900 248" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- number line, curve, tangent, contact — paths filled by build step if absent -->
+      <g id="sketch">
+      <line x1="65.36" y1="169.71" x2="844.33" y2="169.71" stroke="#1b2a3a" stroke-width="1.75" stroke-linecap="round"/>
+      <line x1="104.10" y1="163.71" x2="104.10" y2="175.71" stroke="#1b2a3a" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="104.10" y="195.71" text-anchor="middle" font-family="Lib Serif, Liberation Serif, serif" font-size="16" fill="#1b2a3a" fill-opacity="0.78">0</text>
+      <line x1="242.46" y1="163.71" x2="242.46" y2="175.71" stroke="#1b2a3a" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="242.46" y="195.71" text-anchor="middle" font-family="Lib Serif, Liberation Serif, serif" font-size="16" fill="#1b2a3a" fill-opacity="0.78">1</text>
+      <line x1="380.82" y1="163.71" x2="380.82" y2="175.71" stroke="#1b2a3a" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="380.82" y="195.71" text-anchor="middle" font-family="Lib Serif, Liberation Serif, serif" font-size="16" fill="#1b2a3a" fill-opacity="0.78">2</text>
+      <line x1="519.18" y1="163.71" x2="519.18" y2="175.71" stroke="#1b2a3a" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="519.18" y="195.71" text-anchor="middle" font-family="Lib Serif, Liberation Serif, serif" font-size="16" fill="#1b2a3a" fill-opacity="0.78">3</text>
+      <line x1="657.54" y1="163.71" x2="657.54" y2="175.71" stroke="#1b2a3a" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="657.54" y="195.71" text-anchor="middle" font-family="Lib Serif, Liberation Serif, serif" font-size="16" fill="#1b2a3a" fill-opacity="0.78">4</text>
+      <line x1="795.90" y1="163.71" x2="795.90" y2="175.71" stroke="#1b2a3a" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="795.90" y="195.71" text-anchor="middle" font-family="Lib Serif, Liberation Serif, serif" font-size="16" fill="#1b2a3a" fill-opacity="0.78">5</text>
+      <text x="858.33" y="174.71" font-family="Lib Serif, Liberation Serif, serif" font-style="italic" font-size="18" fill="#1b2a3a">x</text>
+      <line x1="553.77" y1="108.20" x2="553.77" y2="167.71" stroke="#1f6b45" stroke-width="1.25" stroke-dasharray="3 4" stroke-linecap="round" opacity="0.7"/>
+      <line x1="304.72" y1="169.00" x2="788.98" y2="50.77" stroke="#b26a1a" stroke-width="2.35" stroke-linecap="round"/>
+      <path d="M 120.70 150.29 L 124.16 150.45 L 127.62 150.61 L 131.08 150.77 L 134.54 150.91 L 138.00 151.05 L 141.46 151.17 L 144.91 151.29 L 148.37 151.40 L 151.83 151.51 L 155.29 151.60 L 158.75 151.69 L 162.21 151.77 L 165.67 151.84 L 169.13 151.90 L 172.59 151.96 L 176.05 152.00 L 179.50 152.04 L 182.96 152.07 L 186.42 152.09 L 189.88 152.11 L 193.34 152.11 L 196.80 152.11 L 200.26 152.10 L 203.72 152.08 L 207.18 152.05 L 210.64 152.02 L 214.10 151.97 L 217.55 151.92 L 221.01 151.86 L 224.47 151.80 L 227.93 151.72 L 231.39 151.64 L 234.85 151.55 L 238.31 151.45 L 241.77 151.34 L 245.23 151.22 L 248.69 151.10 L 252.14 150.97 L 255.60 150.83 L 259.06 150.68 L 262.52 150.52 L 265.98 150.35 L 269.44 150.18 L 272.90 150.00 L 276.36 149.81 L 279.82 149.61 L 283.28 149.41 L 286.73 149.20 L 290.19 148.97 L 293.65 148.74 L 297.11 148.51 L 300.57 148.26 L 304.03 148.01 L 307.49 147.74 L 310.95 147.47 L 314.41 147.19 L 317.87 146.91 L 321.32 146.61 L 324.78 146.31 L 328.24 146.00 L 331.70 145.68 L 335.16 145.35 L 338.62 145.02 L 342.08 144.67 L 345.54 144.32 L 349.00 143.96 L 352.46 143.59 L 355.91 143.22 L 359.37 142.83 L 362.83 142.44 L 366.29 142.04 L 369.75 141.63 L 373.21 141.22 L 376.67 140.79 L 380.13 140.36 L 383.59 139.92 L 387.05 139.47 L 390.50 139.01 L 393.96 138.55 L 397.42 138.07 L 400.88 137.59 L 404.34 137.10 L 407.80 136.61 L 411.26 136.10 L 414.72 135.59 L 418.18 135.06 L 421.64 134.53 L 425.10 133.99 L 428.55 133.45 L 432.01 132.89 L 435.47 132.33 L 438.93 131.76 L 442.39 131.18 L 445.85 130.59 L 449.31 130.00 L 452.77 129.40 L 456.23 128.78 L 459.69 128.16 L 463.14 127.54 L 466.60 126.90 L 470.06 126.26 L 473.52 125.61 L 476.98 124.94 L 480.44 124.28 L 483.90 123.60 L 487.36 122.92 L 490.82 122.22 L 494.28 121.52 L 497.73 120.81 L 501.19 120.10 L 504.65 119.37 L 508.11 118.64 L 511.57 117.90 L 515.03 117.15 L 518.49 116.39 L 521.95 115.62 L 525.41 114.85 L 528.87 114.07 L 532.32 113.28 L 535.78 112.48 L 539.24 111.67 L 542.70 110.86 L 546.16 110.04 L 549.62 109.21 L 553.08 108.37 L 556.54 107.52 L 560.00 106.67 L 563.46 105.80 L 566.91 104.93 L 570.37 104.05 L 573.83 103.16 L 577.29 102.27 L 580.75 101.36 L 584.21 100.45 L 587.67 99.53 L 591.13 98.60 L 594.59 97.67 L 598.05 96.72 L 601.50 95.77 L 604.96 94.81 L 608.42 93.84 L 611.88 92.87 L 615.34 91.88 L 618.80 90.89 L 622.26 89.89 L 625.72 88.88 L 629.18 87.86 L 632.64 86.83 L 636.10 85.80 L 639.55 84.76 L 643.01 83.71 L 646.47 82.65 L 649.93 81.58 L 653.39 80.51 L 656.85 79.43 L 660.31 78.34 L 663.77 77.24 L 667.23 76.13 L 670.69 75.02 L 674.14 73.89 L 677.60 72.76 L 681.06 71.62 L 684.52 70.48 L 687.98 69.32 L 691.44 68.16 L 694.90 66.98 L 698.36 65.81 L 701.82 64.62 L 705.28 63.42 L 708.73 62.22 L 712.19 61.00 L 715.65 59.78 L 719.11 58.56 L 722.57 57.32 L 726.03 56.07 L 729.49 54.82 L 732.95 53.56 L 736.41 52.29 L 739.87 51.01 L 743.32 49.73 L 746.78 48.43 L 750.24 47.13 L 753.70 45.82 L 757.16 44.51 L 760.62 43.18 L 764.08 41.85 L 767.54 40.50 L 771.00 39.15 L 774.46 37.79 L 777.91 36.43 L 781.37 35.05 L 784.83 33.67 L 788.29 32.28 L 791.75 30.88 L 795.21 29.47 L 798.67 28.06 L 802.13 26.63 L 805.59 25.20" stroke="#1d4e89" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="553.77" cy="108.20" r="6.2" fill="#1f6b45" stroke="#f3ecdf" stroke-width="2.4"/>
+    </g>
+    </svg>
+  </main>
+</body>
+</html>
