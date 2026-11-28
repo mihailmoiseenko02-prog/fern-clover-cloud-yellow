@@ -17,13 +17,44 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm install
-      - run: npm run build
+          node-version: 22
+          
+      - name: Install dependencies
+        run: npm install
+        
+      - name: Build project
+        run: npm run build
+        
+      - name: Debug - List files
+        run: |
+          echo "=== Root directory ==="
+          ls -la
+          echo "=== .vercel directory ==="
+          ls -la .vercel/output/static || echo "Not found"
+          echo "=== dist directory ==="
+          ls -la dist || echo "Not found"
+          
+      - name: Prepare artifact directory
+        run: |
+          mkdir -p public
+          # Проверяем, куда собрался проект, и копируем оттуда
+          if [ -d ".vercel/output/static" ]; then
+            cp -r .vercel/output/static/* public/
+          elif [ -d "dist/client" ]; then
+            cp -r dist/client/* public/
+          elif [ -d "dist" ]; then
+            cp -r dist/* public/
+          else
+            echo "Build output not found!"
+            exit 1
+          fi
+          
       - uses: actions/upload-pages-artifact@v3
         with:
-                 path: ./.vercel/output/static
+          path: ./public
+          
       - id: deployment
         uses: actions/deploy-pages@v4
