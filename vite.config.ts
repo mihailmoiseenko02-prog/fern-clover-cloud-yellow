@@ -142,11 +142,13 @@ function authPopupPlugin(): Plugin {
   };
 }
 
+const pagesBase = process.env.GITHUB_PAGES_BASE;
+
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
 export default defineConfig(({ command, isPreview }) => ({
-  base: '/fern-clover-cloud-yellow/',
+  ...(pagesBase ? { base: pagesBase } : {}),
   server: {
     host: "0.0.0.0",
     port: 8080,
@@ -167,13 +169,17 @@ export default defineConfig(({ command, isPreview }) => ({
     // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
     grokPwaPlugin(),
     tailwindcss(),
-    tanstackStart({
-      prerender: {
-        enabled: true,               // Включает предгенерацию HTML
-        crawlLinks: true,            // Автоматически находит ссылки и генерирует их
-        autoStaticPathsDiscovery: true, // Находит все статические маршруты
-      },
-    }),
+    tanstackStart(
+      process.env.GITHUB_PAGES
+        ? {
+            prerender: {
+              enabled: true,
+              crawlLinks: true,
+              autoStaticPathsDiscovery: true,
+            },
+          }
+        : {},
+    ),
     ...(command === "build" || isPreview
       ? [
           nitro({

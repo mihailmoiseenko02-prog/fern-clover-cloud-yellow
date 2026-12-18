@@ -3,7 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "Матанализ: билеты";
+const APP_NAME = "Матанализ к экзамену";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -14,7 +14,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Ответы к экзамену по математическому анализу, 1 семестр: лекции Семенова, определения, доказательства, примеры и графики.",
+          "Семинар и билеты к экзамену по математическому анализу: лекции Семёнова, приёмы Хорошиловой, графики и доказательства.",
       },
       { name: "theme-color", content: "#f3ecdf" },
     ],
