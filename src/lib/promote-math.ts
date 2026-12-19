@@ -298,7 +298,7 @@ function scanRun(s: string, i: number) {
   let end = j;
   const followedByWords = isCyr(s.slice(j).trimStart()[0] ?? "");
   if (followedByWords) {
-    while (end > i && " ,;:.".includes(s[end - 1])) {
+    while (end > i && " ,;:".includes(s[end - 1])) {
       if (s[end - 1] === "." && /[0-9]/.test(s[end - 2] ?? "")) break;
       if (depth > 0) break;
       end -= 1;
@@ -309,7 +309,14 @@ function scanRun(s: string, i: number) {
   return { start: i, end };
 }
 
-function promotePlain(s: string) {
+function emit(raw: string, heavy: boolean) {
+  const tex = toTex(raw);
+  if (!tex) return raw;
+  const display = heavy && (/lim|[√∛∫Σ]/.test(raw) || raw.includes("/"));
+  return display ? `$$${tex}$$` : `$${tex}$`;
+}
+
+function promotePlain(s: string, heavy: boolean) {
   let out = "";
   let i = 0;
   while (i < s.length) {
@@ -320,8 +327,7 @@ function promotePlain(s: string) {
       if (inner && inner.start === k) {
         const raw = s.slice(i, inner.end);
         if (isStrong(raw)) {
-          const tex = toTex(raw);
-          out += tex ? `$${tex}$` : raw;
+          out += emit(raw, heavy);
           i = inner.end;
           continue;
         }
@@ -335,25 +341,24 @@ function promotePlain(s: string) {
     }
     const raw = s.slice(run.start, run.end);
     if (isStrong(raw) || isBareVariable(raw)) {
-      const tex = toTex(raw);
-      out += tex ? `$${tex}$` : raw;
+      out += emit(raw, heavy);
     } else out += raw;
     i = run.end;
   }
   return out;
 }
 
-export function promoteMath(text: string) {
+export function promoteMath(text: string, heavy = false) {
   const re = /\$\$[\s\S]+?\$\$|\$[^$\n]+\$/g;
   let out = "";
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
-    out += promotePlain(text.slice(last, m.index));
+    out += promotePlain(text.slice(last, m.index), heavy);
     out += m[0];
     last = m.index + m[0].length;
   }
-  out += promotePlain(text.slice(last));
+  out += promotePlain(text.slice(last), heavy);
   if (!/[А-Яа-яЁё$]/.test(text)) {
     out = out.replace(/^(\s*)\$([^$]+)\$(?=\s*[.,;:]?\s*$)/, (_, sp: string, tex: string) => `${sp}$$${tex}$$`);
   }

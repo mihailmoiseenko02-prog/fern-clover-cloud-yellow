@@ -103,8 +103,8 @@ function MathSpan({ tex, display }: { tex: string; display?: boolean }) {
   );
 }
 
-function Inline({ text }: { text: string }) {
-  text = promoteMath(text);
+function Inline({ text, heavy }: { text: string; heavy?: boolean }) {
+  text = promoteMath(text, !!heavy);
   const re = /\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|`([^`]+)`/g;
   const nodes: ReactNode[] = [];
   let last = 0;
@@ -171,7 +171,7 @@ export function RichText({ text, className }: { text: string; className?: string
 }
 
 function inlineOnly(text: string) {
-  return <Inline text={text} />;
+  return <Inline text={text} heavy />;
 }
 
 export function Markdown({ source }: { source: string }) {
