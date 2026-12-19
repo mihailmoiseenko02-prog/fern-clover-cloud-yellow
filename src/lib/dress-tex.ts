@@ -132,9 +132,11 @@ function parenInsides(text: string): string {
     }
     if (text[i] === "(") {
       const end = skipBalanced(text, i, "(", ")");
-      out += `(${slashInside(text.slice(i + 1, end - 1))})`;
-      i = end - 1;
-      continue;
+      if (text[end - 1] === ")") {
+        out += `(${slashInside(text.slice(i + 1, end - 1))})`;
+        i = end - 1;
+        continue;
+      }
     }
     out += text[i];
   }
@@ -145,10 +147,25 @@ function isBig(text: string) {
   return BIG.test(text);
 }
 
+const REL =
+  /^\\(?:sim|simeq|approx|equiv|to|mapsto|le|ge|leq|geq|neq|ne|in|notin|subset|supset|subseteq|supseteq|Rightarrow|Leftrightarrow|forall|exists|ldots|cdots|mid)(?![a-zA-Z])/;
+
+function blocksFrac(text: string) {
+  return isBig(text) || REL.test(text.trim());
+}
+
+function stripParen(s: string) {
+  const t = s.trim();
+  if (t.startsWith("(") && t.endsWith(")") && skipBalanced(t, 0, "(", ")") === t.length) {
+    return t.slice(1, -1).trim();
+  }
+  return s;
+}
+
 function glue(parts: string[]) {
   return parts.reduce((acc, part) => {
     if (!acc) return part;
-    const needSpace = /[a-zA-Z]$/.test(acc) && /^[a-zA-Z\\]/.test(part);
+    const needSpace = /[a-zA-Z]$/.test(acc) && /^[A-Za-z\\0-9]/.test(part);
     return acc + (needSpace ? " " : "") + part;
   }, "");
 }
@@ -162,17 +179,17 @@ function slashInside(s: string): string {
       continue;
     }
     const left: string[] = [];
-    while (out.length && out[out.length - 1].atom && !isBig(out[out.length - 1].text)) {
+    while (out.length && out[out.length - 1].atom && !blocksFrac(out[out.length - 1].text)) {
       left.unshift(out.pop()!.text);
     }
     const right: string[] = [];
     let R = i + 1;
-    while (R < toks.length && toks[R].atom && !isBig(toks[R].text)) {
+    while (R < toks.length && toks[R].atom && !blocksFrac(toks[R].text)) {
       right.push(toks[R].text);
       R += 1;
     }
     if (left.length && right.length) {
-      out.push({ atom: true, text: `\\frac{${glue(left)}}{${glue(right)}}` });
+      out.push({ atom: true, text: `\\frac{${stripParen(glue(left))}}{${stripParen(glue(right))}}` });
       i = R - 1;
     } else {
       for (const t of left) out.push({ atom: true, text: t });

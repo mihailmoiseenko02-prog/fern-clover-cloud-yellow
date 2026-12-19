@@ -1,6 +1,7 @@
 import katex from "katex";
 import type { ReactNode } from "react";
 import { dressTex } from "@/lib/dress-tex";
+import { promoteMath } from "@/lib/promote-math";
 
 const TERMS = ([
   ["устранимый разрыв", "t"],
@@ -103,6 +104,7 @@ function MathSpan({ tex, display }: { tex: string; display?: boolean }) {
 }
 
 function Inline({ text }: { text: string }) {
+  text = promoteMath(text);
   const re = /\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|`([^`]+)`/g;
   const nodes: ReactNode[] = [];
   let last = 0;
