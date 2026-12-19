@@ -193,7 +193,7 @@ export function Callout({
   return (
     <section className={`mt-4 rounded-xl border-l-4 px-4 py-3 ${skin}`}>
       <p className={`font-sans text-xs font-semibold tracking-wide uppercase ${label}`}>{kicker}</p>
-      <div className="mt-1 text-base leading-relaxed">{children}</div>
+      <div className="readable mt-1 text-lg leading-relaxed">{children}</div>
     </section>
   );
 }

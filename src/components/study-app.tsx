@@ -298,7 +298,7 @@ export function StudyApp() {
           </nav>
         </aside>
 
-        <main id="ticket-top" className="mx-auto w-full max-w-3xl px-4 py-6 pb-28 lg:px-8">
+        <main id="ticket-top" className="mx-auto w-full max-w-3xl scroll-mt-36 px-4 py-6 pb-28 lg:px-8">
           {mode === "seminar" && !lesson && (
             <SeminarHome onOpen={goLesson} done={readLessons} />
           )}
@@ -362,7 +362,7 @@ export function StudyApp() {
                 <h3 className="font-sans text-xs font-semibold tracking-wide text-muted uppercase">
                   Определения, теоремы, доказательства
                 </h3>
-                <div className="mt-2 text-lg leading-relaxed">
+                <div className="readable mt-2 text-lg leading-relaxed">
                   <Markdown source={ticket.body} />
                 </div>
               </section>

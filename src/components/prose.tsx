@@ -1,5 +1,6 @@
 import katex from "katex";
 import type { ReactNode } from "react";
+import { dressTex } from "@/lib/dress-tex";
 
 const TERMS = ([
   ["устранимый разрыв", "t"],
@@ -80,7 +81,7 @@ function highlight(text: string): ReactNode[] {
 }
 
 function MathSpan({ tex, display }: { tex: string; display?: boolean }) {
-  const html = katex.renderToString(tex, {
+  const html = katex.renderToString(dressTex(tex, !!display), {
     throwOnError: false,
     displayMode: !!display,
     output: "html",
@@ -88,12 +89,17 @@ function MathSpan({ tex, display }: { tex: string; display?: boolean }) {
   if (display) {
     return (
       <span
-        className="my-3 block overflow-x-auto text-center"
+        className="math-display my-3 block overflow-x-auto text-center"
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
   }
-  return <span dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <span
+      className="math-inline"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }
 
 function Inline({ text }: { text: string }) {
