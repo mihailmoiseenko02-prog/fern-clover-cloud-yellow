@@ -5,9 +5,19 @@ import { lessons } from "@/data/seminar";
 import { Markdown, RichText } from "@/components/prose";
 import { TicketFigure } from "@/components/figures";
 import { Callout, SeminarHome, SeminarLesson } from "@/components/seminar";
+import { NotesPanel } from "@/components/notes-panel";
+import {
+  TaskArticle,
+  TaskCatalog,
+  TaskSidebar,
+  allTasks,
+  flatForNav,
+  taskById,
+} from "@/components/tasks-panel";
 
 const TICKET_KEY = "matan-semenov-studied";
 const LESSON_KEY = "matan-seminar-read";
+const TASK_KEY = "matan-tasks-read";
 
 function readNums(key: string, max: number): number[] {
   try {
@@ -19,20 +29,41 @@ function readNums(key: string, max: number): number[] {
   }
 }
 
-type Mode = "seminar" | "tickets";
+function readIds(key: string): string[] {
+  try {
+    const raw = localStorage.getItem(key);
+    const arr = raw ? (JSON.parse(raw) as unknown[]) : [];
+    return Array.isArray(arr) ? arr.filter((n): n is string => typeof n === "string") : [];
+  } catch {
+    return [];
+  }
+}
 
-function parseHash(): { mode: Mode; n: number } {
-  if (typeof window === "undefined") return { mode: "tickets", n: 0 };
-  const h = window.location.hash.replace("#", "");
-  if (h === "home" || h === "s0") return { mode: "seminar", n: 0 };
+type Mode = "seminar" | "tickets" | "tasks" | "notes";
+
+function parseHash(): { mode: Mode; n: number; taskId: string } {
+  if (typeof window === "undefined") return { mode: "tickets", n: 0, taskId: "" };
+  let h = window.location.hash.replace(/^#/, "");
+  try {
+    h = decodeURIComponent(h);
+  } catch {
+    /* keep raw hash */
+  }
+  if (h === "notes") return { mode: "notes", n: 0, taskId: "" };
+  if (h === "tasks") return { mode: "tasks", n: 0, taskId: "" };
+  if (h.startsWith("k") && h.length > 1) {
+    const taskId = h.slice(1);
+    return { mode: "tasks", n: 0, taskId: taskById(taskId) ? taskId : "" };
+  }
+  if (h === "home" || h === "s0") return { mode: "seminar", n: 0, taskId: "" };
   if (h.startsWith("s")) {
     const n = Number(h.slice(1));
-    return { mode: "seminar", n: n >= 1 && n <= lessons.length ? n : 0 };
+    return { mode: "seminar", n: n >= 1 && n <= lessons.length ? n : 0, taskId: "" };
   }
-  if (h === "" || h === "tickets") return { mode: "tickets", n: 0 };
+  if (h === "" || h === "tickets") return { mode: "tickets", n: 0, taskId: "" };
   const n = Number(h);
-  if (n >= 1 && n <= 50) return { mode: "tickets", n };
-  return { mode: "tickets", n: 0 };
+  if (n >= 1 && n <= 50) return { mode: "tickets", n, taskId: "" };
+  return { mode: "tickets", n: 0, taskId: "" };
 }
 
 export function StudyApp() {
@@ -40,25 +71,30 @@ export function StudyApp() {
   const [mode, setMode] = useState<Mode>("tickets");
   const [n, setN] = useState(0);
   const [lessonId, setLessonId] = useState(0);
+  const [taskId, setTaskId] = useState("");
   const [q, setQ] = useState("");
   const [nav, setNav] = useState(false);
   const [studied, setStudied] = useState<number[]>([]);
   const [readLessons, setReadLessons] = useState<number[]>([]);
+  const [readTasks, setReadTasks] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const next = parseHash();
     setMode(next.mode);
     if (next.mode === "tickets") setN(next.n);
-    else setLessonId(next.n);
+    else if (next.mode === "seminar") setLessonId(next.n);
+    else if (next.mode === "tasks") setTaskId(next.taskId);
     setStudied(readNums(TICKET_KEY, 50));
     setReadLessons(readNums(LESSON_KEY, lessons.length));
+    setReadTasks(readIds(TASK_KEY));
     setReady(true);
     const onHash = () => {
       const next = parseHash();
       setMode(next.mode);
       if (next.mode === "tickets") setN(next.n);
-      else setLessonId(next.n);
+      else if (next.mode === "seminar") setLessonId(next.n);
+      else if (next.mode === "tasks") setTaskId(next.taskId);
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -67,10 +103,29 @@ export function StudyApp() {
   useEffect(() => {
     if (!ready) return;
     const want =
-      mode === "tickets" ? (n === 0 ? "#tickets" : `#${n}`) : lessonId === 0 ? "#home" : `#s${lessonId}`;
-    if (window.location.hash !== want) history.replaceState(null, "", want);
+      mode === "tickets"
+        ? n === 0
+          ? "tickets"
+          : String(n)
+        : mode === "seminar"
+          ? lessonId === 0
+            ? "home"
+            : `s${lessonId}`
+          : mode === "notes"
+            ? "notes"
+            : taskId
+              ? `k${taskId}`
+              : "tasks";
+    const current = (() => {
+      try {
+        return decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      } catch {
+        return window.location.hash.replace(/^#/, "");
+      }
+    })();
+    if (current !== want) history.replaceState(null, "", `#${want}`);
     document.getElementById("ticket-top")?.scrollIntoView({ block: "start" });
-  }, [n, lessonId, mode, ready]);
+  }, [n, lessonId, taskId, mode, ready]);
 
   const goTicket = (k: number) => {
     setMode("tickets");
@@ -81,6 +136,17 @@ export function StudyApp() {
   const goLesson = (k: number) => {
     setMode("seminar");
     setLessonId(k);
+    setNav(false);
+  };
+
+  const goTask = (id: string) => {
+    setMode("tasks");
+    setTaskId(id);
+    setNav(false);
+  };
+
+  const goNotes = () => {
+    setMode("notes");
     setNav(false);
   };
 
@@ -96,6 +162,14 @@ export function StudyApp() {
     setReadLessons((prev) => {
       const next = prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k];
       localStorage.setItem(LESSON_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const toggleTask = (id: string) => {
+    setReadTasks((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      localStorage.setItem(TASK_KEY, JSON.stringify(next));
       return next;
     });
   };
@@ -119,8 +193,26 @@ export function StudyApp() {
 
   const ticket = tickets.find((t) => t.n === n) ?? tickets[0];
   const lesson = lessons.find((l) => l.id === lessonId) ?? null;
-  const done = mode === "tickets" ? studied.length : readLessons.length;
-  const total = mode === "tickets" ? 50 : lessons.length;
+  const task = taskId ? taskById(taskId) : undefined;
+  const requiredTasks = allTasks.filter((t) => t.required);
+  const done =
+    mode === "tickets"
+      ? studied.length
+      : mode === "seminar"
+        ? readLessons.length
+        : mode === "tasks"
+          ? requiredTasks.filter((t) => readTasks.includes(t.id)).length
+          : 0;
+  const total =
+    mode === "tickets" ? 50 : mode === "seminar" ? lessons.length : mode === "tasks" ? requiredTasks.length : 1;
+  const progressLabel =
+    mode === "tickets"
+      ? `билеты ${done} из ${total}`
+      : mode === "seminar"
+        ? `темы ${done} из ${total}`
+        : mode === "tasks"
+          ? `обязательные ${done} из ${total}`
+          : "конспект";
 
   return (
     <div className="min-h-screen bg-paper text-ink">
@@ -141,20 +233,29 @@ export function StudyApp() {
             <h1 className="truncate font-serif text-xl font-semibold text-ink">Матанализ к экзамену</h1>
           </div>
           <p className="hidden font-sans text-sm text-muted sm:block">
-            {mode === "tickets" ? `билеты ${done} из ${total}` : `темы ${done} из ${total}`}
+            {progressLabel}
           </p>
         </div>
-        <div className="flex gap-2 px-3 pb-2 lg:px-6">
+        <div className="flex gap-2 overflow-x-auto px-3 pb-2 lg:px-6">
           <Tab active={mode === "tickets"} onClick={() => goTicket(n)}>
             Билеты
           </Tab>
           <Tab active={mode === "seminar"} onClick={() => goLesson(lessonId)}>
             Семинар
           </Tab>
+          <Tab active={mode === "tasks"} onClick={() => goTask(taskId)}>
+            Задачи
+          </Tab>
+          <Tab active={mode === "notes"} onClick={goNotes}>
+            Конспект
+          </Tab>
         </div>
-        <div className="h-1 bg-paper-2">
-          <div className="h-1 bg-green" style={{ width: `${(done / total) * 100}%` }} />
-        </div>
+          <div className="h-1 bg-paper-2">
+            <div
+              className="h-1 bg-green"
+              style={{ width: `${mode === "notes" ? 100 : (done / Math.max(total, 1)) * 100}%` }}
+            />
+          </div>
       </header>
 
       <div className="lg:grid lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -171,7 +272,15 @@ export function StudyApp() {
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder={mode === "tickets" ? "Билет, термин, теорема" : "Тема, термин, теорема"}
+                placeholder={
+                  mode === "tickets"
+                    ? "Билет, термин, теорема"
+                    : mode === "seminar"
+                      ? "Тема, термин, теорема"
+                      : mode === "tasks"
+                        ? "Номер, условие, тема"
+                        : "Конспект"
+                }
                 className="h-11 w-full bg-transparent font-sans text-base text-ink outline-none placeholder:text-muted"
                 aria-label="Поиск"
               />
@@ -233,6 +342,12 @@ export function StudyApp() {
                   </div>
                 ))}
               </>
+            ) : mode === "tasks" ? (
+              <TaskSidebar query={q} taskId={taskId} read={readTasks} onOpen={goTask} />
+            ) : mode === "notes" ? (
+              <p className="px-3 py-4 font-sans text-sm leading-relaxed text-muted">
+                Рукописный файл «матанализ.pdf». Текст не перепечатывался: справа сам конспект.
+              </p>
             ) : (
               <>
                 <button
@@ -310,6 +425,17 @@ export function StudyApp() {
               onTicket={goTicket}
             />
           )}
+          {mode === "notes" && <NotesPanel />}
+          {mode === "tasks" && !task && (
+            <TaskCatalog query={q} read={readTasks} onOpen={goTask} />
+          )}
+          {mode === "tasks" && task && (
+            <TaskArticle
+              task={task}
+              known={readTasks.includes(task.id)}
+              onToggle={() => toggleTask(task.id)}
+            />
+          )}
           {mode === "tickets" && n === 0 && (
             <TicketHome
               tickets={visibleTickets}
@@ -382,26 +508,64 @@ export function StudyApp() {
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-3 py-2">
           <button
             type="button"
-            onClick={() =>
-              mode === "tickets" ? goTicket(n === 0 ? 0 : ticket.n - 1) : goLesson(Math.max(0, (lesson?.id ?? 1) - 1))
+            onClick={() => {
+              if (mode === "tickets") goTicket(n === 0 ? 0 : ticket.n - 1);
+              else if (mode === "seminar") goLesson(Math.max(0, (lesson?.id ?? 1) - 1));
+              else if (mode === "tasks") {
+                const list = flatForNav(q, taskId);
+                const i = list.findIndex((t) => t.id === taskId);
+                if (i <= 0) goTask("");
+                else goTask(list[i - 1].id);
+              }
+            }}
+            disabled={
+              mode === "notes" ||
+              (mode === "tickets" ? n === 0 : mode === "seminar" ? lessonId === 0 : taskId === "")
             }
-            disabled={mode === "tickets" ? n === 0 : lessonId === 0}
             className="inline-flex h-11 items-center gap-1 rounded-xl border border-line bg-chalk px-3 font-sans text-sm disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" />
             назад
           </button>
-          <span className="font-sans text-sm text-muted">
-            {mode === "tickets" ? (n === 0 ? "все 50" : `${ticket.n} / 50`) : lesson ? `${lesson.id} / ${lessons.length}` : "темы"}
+          <span className="min-w-0 truncate text-center font-sans text-sm text-muted">
+            {mode === "tickets"
+              ? n === 0
+                ? "все 50"
+                : `${ticket.n} / 50`
+              : mode === "seminar"
+                ? lesson
+                  ? `${lesson.id} / ${lessons.length}`
+                  : "темы"
+                : mode === "notes"
+                  ? "конспект"
+                  : taskId
+                    ? `${flatForNav(q, taskId).findIndex((t) => t.id === taskId) + 1} / ${flatForNav(q, taskId).length}`
+                    : `все ${allTasks.length}`}
           </span>
           <button
             type="button"
-            onClick={() =>
-              mode === "tickets"
-                ? goTicket(n === 0 ? 1 : ticket.n + 1)
-                : goLesson(Math.min(lessons.length, (lesson?.id ?? 0) + 1))
+            onClick={() => {
+              if (mode === "tickets") goTicket(n === 0 ? 1 : ticket.n + 1);
+              else if (mode === "seminar") goLesson(Math.min(lessons.length, (lesson?.id ?? 0) + 1));
+              else if (mode === "tasks") {
+                const list = flatForNav(q, taskId);
+                const i = list.findIndex((t) => t.id === taskId);
+                if (i < 0) goTask(list[0]?.id ?? "");
+                else if (i < list.length - 1) goTask(list[i + 1].id);
+              }
+            }}
+            disabled={
+              mode === "notes" ||
+              (mode === "tickets"
+                ? n === 50
+                : mode === "seminar"
+                  ? lessonId === lessons.length
+                  : (() => {
+                      const list = flatForNav(q, taskId);
+                      const i = list.findIndex((t) => t.id === taskId);
+                      return i === list.length - 1;
+                    })())
             }
-            disabled={mode === "tickets" ? n === 50 : lessonId === lessons.length}
             className="inline-flex h-11 items-center gap-1 rounded-xl bg-ink px-3 font-sans text-sm text-chalk disabled:opacity-40"
           >
             дальше
@@ -428,8 +592,8 @@ function Tab({
       onClick={onClick}
       className={
         active
-          ? "rounded-full bg-ink px-4 py-2 font-sans text-sm text-chalk"
-          : "rounded-full border border-line bg-chalk px-4 py-2 font-sans text-sm text-ink"
+          ? "shrink-0 whitespace-nowrap rounded-full bg-ink px-4 py-2 font-sans text-sm text-chalk"
+          : "shrink-0 whitespace-nowrap rounded-full border border-line bg-chalk px-4 py-2 font-sans text-sm text-ink"
       }
     >
       {children}
