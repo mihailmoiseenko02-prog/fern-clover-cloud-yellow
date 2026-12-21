@@ -5,7 +5,10 @@ import { lessons } from "@/data/seminar";
 import { Markdown, RichText } from "@/components/prose";
 import { TicketFigure } from "@/components/figures";
 import { Callout, SeminarHome, SeminarLesson } from "@/components/seminar";
-import { NotesPanel } from "@/components/notes-panel";
+import { NotesPanel, NotesSidebar } from "@/components/notes-panel";
+import { DrillPanel, DrillSidebar } from "@/components/drill-panel";
+import { chapters } from "@/data/conspect";
+import { getDrillCards, shuffleCards, type DrillCard } from "@/data/drill";
 import {
   TaskArticle,
   TaskCatalog,
@@ -39,7 +42,9 @@ function readIds(key: string): string[] {
   }
 }
 
-type Mode = "seminar" | "tickets" | "tasks" | "notes";
+const DRILL_KEY = "matan-drill-known";
+
+type Mode = "seminar" | "tickets" | "tasks" | "notes" | "drill";
 
 function parseHash(): { mode: Mode; n: number; taskId: string } {
   if (typeof window === "undefined") return { mode: "tickets", n: 0, taskId: "" };
@@ -49,7 +54,12 @@ function parseHash(): { mode: Mode; n: number; taskId: string } {
   } catch {
     /* keep raw hash */
   }
-  if (h === "notes") return { mode: "notes", n: 0, taskId: "" };
+  if (h === "drill") return { mode: "drill", n: 0, taskId: "" };
+  if (h === "notes" || h === "c0") return { mode: "notes", n: 0, taskId: "" };
+  if (h.startsWith("c")) {
+    const n = Number(h.slice(1));
+    return { mode: "notes", n: n >= 1 && n <= chapters.length ? n : 0, taskId: "" };
+  }
   if (h === "tasks") return { mode: "tasks", n: 0, taskId: "" };
   if (h.startsWith("k") && h.length > 1) {
     const taskId = h.slice(1);
@@ -72,6 +82,10 @@ export function StudyApp() {
   const [n, setN] = useState(0);
   const [lessonId, setLessonId] = useState(0);
   const [taskId, setTaskId] = useState("");
+  const [noteId, setNoteId] = useState(0);
+  const [deck, setDeck] = useState<DrillCard[]>([]);
+  const [di, setDi] = useState(0);
+  const [knownDrill, setKnownDrill] = useState<string[]>([]);
   const [q, setQ] = useState("");
   const [nav, setNav] = useState(false);
   const [studied, setStudied] = useState<number[]>([]);
@@ -85,9 +99,11 @@ export function StudyApp() {
     if (next.mode === "tickets") setN(next.n);
     else if (next.mode === "seminar") setLessonId(next.n);
     else if (next.mode === "tasks") setTaskId(next.taskId);
+    else if (next.mode === "notes") setNoteId(next.n);
     setStudied(readNums(TICKET_KEY, 50));
     setReadLessons(readNums(LESSON_KEY, lessons.length));
     setReadTasks(readIds(TASK_KEY));
+    setKnownDrill(readIds(DRILL_KEY));
     setReady(true);
     const onHash = () => {
       const next = parseHash();
@@ -95,6 +111,7 @@ export function StudyApp() {
       if (next.mode === "tickets") setN(next.n);
       else if (next.mode === "seminar") setLessonId(next.n);
       else if (next.mode === "tasks") setTaskId(next.taskId);
+      else if (next.mode === "notes") setNoteId(next.n);
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -112,7 +129,11 @@ export function StudyApp() {
             ? "home"
             : `s${lessonId}`
           : mode === "notes"
-            ? "notes"
+            ? noteId === 0
+              ? "notes"
+              : `c${noteId}`
+            : mode === "drill"
+              ? "drill"
             : taskId
               ? `k${taskId}`
               : "tasks";
@@ -125,7 +146,7 @@ export function StudyApp() {
     })();
     if (current !== want) history.replaceState(null, "", `#${want}`);
     document.getElementById("ticket-top")?.scrollIntoView({ block: "start" });
-  }, [n, lessonId, taskId, mode, ready]);
+  }, [n, lessonId, taskId, noteId, di, mode, ready]);
 
   const goTicket = (k: number) => {
     setMode("tickets");
@@ -145,10 +166,27 @@ export function StudyApp() {
     setNav(false);
   };
 
-  const goNotes = () => {
+  const goNotes = (id = 0) => {
     setMode("notes");
+    setNoteId(id);
     setNav(false);
   };
+
+  const goDrill = () => {
+    setMode("drill");
+    setNav(false);
+  };
+
+  const reshuffle = () => {
+    setDeck(shuffleCards(getDrillCards()));
+    setDi(0);
+  };
+
+  useEffect(() => {
+    if (mode !== "drill") return;
+    setDeck(shuffleCards(getDrillCards()));
+    setDi(0);
+  }, [mode]);
 
   const toggleTicket = (k: number) => {
     setStudied((prev) => {
@@ -162,6 +200,14 @@ export function StudyApp() {
     setReadLessons((prev) => {
       const next = prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k];
       localStorage.setItem(LESSON_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const toggleDrill = (id: string) => {
+    setKnownDrill((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      localStorage.setItem(DRILL_KEY, JSON.stringify(next));
       return next;
     });
   };
@@ -202,9 +248,19 @@ export function StudyApp() {
         ? readLessons.length
         : mode === "tasks"
           ? requiredTasks.filter((t) => readTasks.includes(t.id)).length
-          : 0;
+          : mode === "drill"
+            ? knownDrill.length
+            : noteId;
   const total =
-    mode === "tickets" ? 50 : mode === "seminar" ? lessons.length : mode === "tasks" ? requiredTasks.length : 1;
+    mode === "tickets"
+      ? 50
+      : mode === "seminar"
+        ? lessons.length
+        : mode === "tasks"
+          ? requiredTasks.length
+          : mode === "drill"
+            ? Math.max(deck.length, 1)
+            : chapters.length;
   const progressLabel =
     mode === "tickets"
       ? `билеты ${done} из ${total}`
@@ -212,7 +268,11 @@ export function StudyApp() {
         ? `темы ${done} из ${total}`
         : mode === "tasks"
           ? `обязательные ${done} из ${total}`
-          : "конспект";
+          : mode === "drill"
+            ? `помню ${done} из ${deck.length}`
+            : noteId === 0
+              ? "конспект"
+              : `тема ${noteId} из ${chapters.length}`;
 
   return (
     <div className="min-h-screen bg-paper text-ink">
@@ -246,14 +306,17 @@ export function StudyApp() {
           <Tab active={mode === "tasks"} onClick={() => goTask(taskId)}>
             Задачи
           </Tab>
-          <Tab active={mode === "notes"} onClick={goNotes}>
+          <Tab active={mode === "notes"} onClick={() => goNotes(noteId)}>
             Конспект
+          </Tab>
+          <Tab active={mode === "drill"} onClick={goDrill}>
+            Заучивание
           </Tab>
         </div>
           <div className="h-1 bg-paper-2">
             <div
               className="h-1 bg-green"
-              style={{ width: `${mode === "notes" ? 100 : (done / Math.max(total, 1)) * 100}%` }}
+              style={{ width: `${(done / Math.max(total, 1)) * 100}%` }}
             />
           </div>
       </header>
@@ -279,7 +342,9 @@ export function StudyApp() {
                       ? "Тема, термин, теорема"
                       : mode === "tasks"
                         ? "Номер, условие, тема"
-                        : "Конспект"
+                        : mode === "drill"
+                          ? "Формулировка, теорема"
+                          : "Тема конспекта"
                 }
                 className="h-11 w-full bg-transparent font-sans text-base text-ink outline-none placeholder:text-muted"
                 aria-label="Поиск"
@@ -345,9 +410,9 @@ export function StudyApp() {
             ) : mode === "tasks" ? (
               <TaskSidebar query={q} taskId={taskId} read={readTasks} onOpen={goTask} />
             ) : mode === "notes" ? (
-              <p className="px-3 py-4 font-sans text-sm leading-relaxed text-muted">
-                Рукописный файл «матанализ.pdf». Текст не перепечатывался: справа сам конспект.
-              </p>
+              <NotesSidebar chapter={noteId} query={q} onOpen={goNotes} />
+            ) : mode === "drill" ? (
+              <DrillSidebar cards={deck} index={di} known={knownDrill} query={q} onOpen={(i) => { setDi(i); setNav(false); }} />
             ) : (
               <>
                 <button
@@ -425,7 +490,16 @@ export function StudyApp() {
               onTicket={goTicket}
             />
           )}
-          {mode === "notes" && <NotesPanel />}
+          {mode === "notes" && <NotesPanel chapter={noteId} onOpen={goNotes} />}
+          {mode === "drill" && (
+            <DrillPanel
+              cards={deck}
+              index={di}
+              known={knownDrill}
+              onToggle={toggleDrill}
+              onShuffle={reshuffle}
+            />
+          )}
           {mode === "tasks" && !task && (
             <TaskCatalog query={q} read={readTasks} onOpen={goTask} />
           )}
@@ -511,6 +585,8 @@ export function StudyApp() {
             onClick={() => {
               if (mode === "tickets") goTicket(n === 0 ? 0 : ticket.n - 1);
               else if (mode === "seminar") goLesson(Math.max(0, (lesson?.id ?? 1) - 1));
+              else if (mode === "notes") goNotes(Math.max(0, noteId - 1));
+              else if (mode === "drill") setDi((i) => Math.max(0, i - 1));
               else if (mode === "tasks") {
                 const list = flatForNav(q, taskId);
                 const i = list.findIndex((t) => t.id === taskId);
@@ -519,8 +595,15 @@ export function StudyApp() {
               }
             }}
             disabled={
-              mode === "notes" ||
-              (mode === "tickets" ? n === 0 : mode === "seminar" ? lessonId === 0 : taskId === "")
+              mode === "tickets"
+                ? n === 0
+                : mode === "seminar"
+                  ? lessonId === 0
+                  : mode === "notes"
+                    ? noteId === 0
+                    : mode === "drill"
+                      ? di === 0
+                      : taskId === ""
             }
             className="inline-flex h-11 items-center gap-1 rounded-xl border border-line bg-chalk px-3 font-sans text-sm disabled:opacity-40"
           >
@@ -537,7 +620,13 @@ export function StudyApp() {
                   ? `${lesson.id} / ${lessons.length}`
                   : "темы"
                 : mode === "notes"
-                  ? "конспект"
+                  ? noteId === 0
+                    ? "оглавление"
+                    : `${noteId} / ${chapters.length}`
+                  : mode === "drill"
+                    ? deck.length
+                      ? `${di + 1} / ${deck.length}`
+                      : "…"
                   : taskId
                     ? `${flatForNav(q, taskId).findIndex((t) => t.id === taskId) + 1} / ${flatForNav(q, taskId).length}`
                     : `все ${allTasks.length}`}
@@ -547,6 +636,8 @@ export function StudyApp() {
             onClick={() => {
               if (mode === "tickets") goTicket(n === 0 ? 1 : ticket.n + 1);
               else if (mode === "seminar") goLesson(Math.min(lessons.length, (lesson?.id ?? 0) + 1));
+              else if (mode === "notes") goNotes(Math.min(chapters.length, noteId + 1));
+              else if (mode === "drill") setDi((i) => Math.min(deck.length - 1, i + 1));
               else if (mode === "tasks") {
                 const list = flatForNav(q, taskId);
                 const i = list.findIndex((t) => t.id === taskId);
@@ -555,16 +646,19 @@ export function StudyApp() {
               }
             }}
             disabled={
-              mode === "notes" ||
-              (mode === "tickets"
+              mode === "tickets"
                 ? n === 50
                 : mode === "seminar"
                   ? lessonId === lessons.length
-                  : (() => {
-                      const list = flatForNav(q, taskId);
-                      const i = list.findIndex((t) => t.id === taskId);
-                      return i === list.length - 1;
-                    })())
+                  : mode === "notes"
+                    ? noteId === chapters.length
+                    : mode === "drill"
+                      ? deck.length === 0 || di >= deck.length - 1
+                      : (() => {
+                          const list = flatForNav(q, taskId);
+                          const i = list.findIndex((t) => t.id === taskId);
+                          return i === list.length - 1;
+                        })()
             }
             className="inline-flex h-11 items-center gap-1 rounded-xl bg-ink px-3 font-sans text-sm text-chalk disabled:opacity-40"
           >

@@ -138,7 +138,7 @@ function wrap(text: string, key: number) {
   return [<span key={key}>{highlight(text)}</span>];
 }
 
-export function RichText({ text, className }: { text: string; className?: string }) {
+export function RichText({ text, className, heavy }: { text: string; className?: string; heavy?: boolean }) {
   const blocks = text.trim().split(/\n\n+/);
   return (
     <div className={className}>
@@ -149,7 +149,7 @@ export function RichText({ text, className }: { text: string; className?: string
             <ul key={i} className="my-2 list-disc space-y-1 pl-5">
               {lines.map((l, j) => (
                 <li key={j}>
-                  <Inline text={l.replace(/^\s*[-•]\s+/, "")} />
+                  <Inline text={l.replace(/^\s*[-•]\s+/, "")} heavy={heavy} />
                 </li>
               ))}
             </ul>
@@ -160,7 +160,7 @@ export function RichText({ text, className }: { text: string; className?: string
             {lines.map((l, j) => (
               <span key={j}>
                 {j > 0 && <br />}
-                <Inline text={l} />
+                <Inline text={l} heavy={heavy} />
               </span>
             ))}
           </p>
